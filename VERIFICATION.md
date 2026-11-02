@@ -157,6 +157,25 @@ The corrected substrate is `PhthN-CH2-CO-NH-MQ` (C20H15N3O4) and the product is
 `recognize_image` now accepts `expected_formula`; a candidate whose formula
 differs is rejected, which catches a missing or extra carbon before drawing.
 
+## ChemDraw / Office interoperability
+
+- `chemdraw_convert` on `reaction-demo.cdxml` produced PNG (17,006 bytes), SVG
+  (3,117 bytes), MOL (974 bytes), SDF (704 bytes) and CDX (2,231 bytes).
+  ChemDraw `SaveAs` to PDF was not reliable, so PDF is not advertised.
+- `insert_chemdraw` inserted a real Word OLE object:
+  `InlineShapes.Count = 1`, `OLEFormat.ProgID = ChemDraw.Document.6.0`,
+  283 x 183 pt for the 3a structure.
+- PowerPoint insertion produced one slide with one shape,
+  `OLEFormat.ProgID = ChemDraw.Document.6.0`, 520 x 334 pt for 3a (aspect
+  ratio preserved).
+- The Office scripts close documents and stop only the WINWORD/POWERPNT
+  processes they started; Word may throw an RPC quit error, which is caught and
+  followed by PID cleanup.
+- `scripts/convert.ps1` and `scripts/reaction_layout.ps1` no longer call
+  `Get-Clipboard`; the previous clipboard backup caused Windows Defender to
+  quarantine those scripts, so they were rebuilt to write the clipboard only
+  for SMILES paste.
+
 ## Reproduce
 
 ```powershell

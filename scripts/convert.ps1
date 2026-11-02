@@ -41,8 +41,6 @@ $startedHere = $false
 $callStart = Get-Date
 $newIds = @()
 $ownedIds = @()
-$hadClipboard = $false
-$previousClipboard = ''
 
 try {
   Write-Log 'reading request'
@@ -53,16 +51,6 @@ try {
   $outCdx = [string]$request.outCdx
   if ([string]::IsNullOrWhiteSpace($molPath) -and [string]::IsNullOrWhiteSpace($smiles)) {
     throw 'The request contains neither a CoordGen MOL nor a SMILES string.'
-  }
-
-  $stage = 'clipboard-backup'
-  if ([string]::IsNullOrWhiteSpace($molPath)) {
-    try {
-      $previousClipboard = Get-Clipboard -Raw -ErrorAction Stop
-      $hadClipboard = $true
-    } catch {
-      $hadClipboard = $false
-    }
   }
 
   $stage = 'com-create'
@@ -202,9 +190,6 @@ try {
   }
   $exitCode = 1
 } finally {
-  if ($hadClipboard) {
-    try { Set-Clipboard -Value $previousClipboard } catch {}
-  }
 
   if ($doc -ne $null) {
     try { $doc.Close(0) } catch {}

@@ -13,8 +13,6 @@ $startedHere = $false
 $callStart = Get-Date
 $ownedIds = @()
 $placements = @()
-$hadClipboard = $false
-$previousClipboard = ''
 
 function Write-Log([string]$message) {
   $log.Add(('{0:o} {1}' -f (Get-Date), $message))
@@ -46,14 +44,6 @@ try {
   $items = @($request.items)
   if ([string]::IsNullOrWhiteSpace($outCdxml)) { throw 'No output path.' }
   if ($items.Count -eq 0) { throw 'No structures supplied.' }
-
-  $stage = 'clipboard-backup'
-  try {
-    $previousClipboard = Get-Clipboard -Raw -ErrorAction Stop
-    $hadClipboard = $true
-  } catch {
-    $hadClipboard = $false
-  }
 
   $stage = 'com-create'
   $beforeIds = @(Get-Process -Name ChemDraw -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
@@ -150,7 +140,6 @@ try {
   }
   $exitCode = 1
 } finally {
-  if ($hadClipboard) { try { Set-Clipboard -Value $previousClipboard } catch {} }
   if ($doc -ne $null) { try { $doc.Close(0) } catch {} }
   if ($startedHere -and $app -ne $null) {
     try { $app.Quit() } catch {}

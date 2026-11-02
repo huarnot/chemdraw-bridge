@@ -1,6 +1,6 @@
 # ChemDraw Bridge · 中文操作说明
 
-这个插件把化合物身份或文献结构变成**可直接编辑的 ChemDraw 源文件**，目前有六个工具：
+这个插件把化合物身份或文献结构变成**可直接编辑的 ChemDraw 源文件**，目前有八个工具：
 
 | 工具 | 用途 |
 | --- | --- |
@@ -10,6 +10,8 @@
 | `draw_from_identifier` | 已知 **CAS 号 / 英文名 / CID / SMILES**，生成结构 |
 | `draw_reaction` | 由反应物/产物 SMILES 生成一步反应式草稿 |
 | `draw_from_paper` | 给一篇**论文或补充材料 PDF**和化合物编号（如 `3a`），从文献里提取结构 |
+| `chemdraw_convert` | 用 ChemDraw 在 CDXML/CDX/MOL/SDF/PNG/SVG 之间转换 |
+| `insert_chemdraw` | 把真正的 ChemDraw OLE 对象插入 Word/PowerPoint，保持可编辑 |
 
 输出文件：
 
@@ -97,6 +99,37 @@ draw_reaction(
 ```
 
 `conditions` 支持用 `\n` 分成多行，每行会居中放在箭头上方。
+
+### 与化学软件、Word/PowerPoint 配合
+
+`chemdraw_convert` 用 ChemDraw 本身做格式转换：
+
+```text
+chemdraw_convert(
+  file_path="E:\\chemdraw\\3a.cdxml",
+  output_path="E:\\chemdraw\\3a.mol"
+)
+```
+
+- 输入：`.cdxml`、`.cdx`、`.mol`、`.sdf`
+- 输出：`.cdxml`、`.cdx`、`.png`、`.svg`、`.mol`、`.sdf`
+- `.mol/.sdf` 可以给 Avogadro、PyMOL、OpenBabel、RDKit 类工具继续用；`.png/.svg` 可以给 Origin、PowerPoint 或投稿系统用。
+
+`insert_chemdraw` 把真正的 ChemDraw OLE 对象插入文档，不是贴图：
+
+```text
+insert_chemdraw(
+  file_path="E:\\chemdraw\\3a.cdxml",
+  target_path="E:\\paper\\manuscript.docx"
+)
+```
+
+- 目标支持 `.docx` 和 `.pptx`；文件不存在会自动新建；
+- PowerPoint 可以用 `slide` 指定页码，默认新建一页；
+- 插入后双击对象即可回到 ChemDraw 编辑；
+- 会按页面/幻灯片大小等比缩放。
+
+注意：ChemDraw 的 `SaveAs` 不能稳定直接写 PDF，所以 `chemdraw_convert` 不提供 PDF；需要 PDF 时先出 SVG/PNG，或从 Word/PowerPoint 导出。
 
 ### 论文排版
 
@@ -371,6 +404,7 @@ node E:\ds\dsh-plugin-chemdraw-bridge\tools\cli.mjs "CID:2244" --name aspirin
 
 - Windows；
 - ChemDraw 已安装并激活（当前测试版本：ChemOffice 2022 / ChemDraw 22.0.0.22）；
+- `insert_chemdraw` 需要 Microsoft Word 或 PowerPoint（可选；不装也能生成结构和转换格式）；
 - 联网访问 PubChem、ChemicalBook；文献模式还需访问 OPSIN；
 - 不需要 API key；
 - 结构排版、文献提取和 SciFinder 导入需要一个带 PyMuPDF + RDKit 的 Python 环境。首次使用先运行：
@@ -385,4 +419,4 @@ node E:\ds\dsh-plugin-chemdraw-bridge\tools\cli.mjs "CID:2244" --name aspirin
 
 ## 13. 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。1.1.0 加入了 CoordGen 论文级排版、识图、反应式草稿和 SciFinder 导出读取。
+见 [CHANGELOG.md](CHANGELOG.md)。1.2.0 加入了 ChemDraw 格式转换和 Word/PowerPoint OLE 插入；1.1.0 加入了 CoordGen 论文级排版、识图、反应式草稿和 SciFinder 导出读取。

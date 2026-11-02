@@ -3,6 +3,34 @@
 All notable changes to ChemDraw Bridge are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-11-02
+
+### Added
+
+- `chemdraw_convert`: ChemDraw-backed conversion between `.cdxml`, `.cdx`,
+  `.mol`, `.sdf`, `.png` and `.svg`. This is the interoperability bridge for
+  Avogadro, PyMOL, OpenBabel, Origin and other chemistry software.
+- `insert_chemdraw`: inserts a real `ChemDraw.Document.6.0` OLE object into
+  Word `.docx` or PowerPoint `.pptx`. The object remains editable by
+  double-clicking; Word and PowerPoint are scaled to the page/slide with the
+  source aspect ratio preserved.
+- `scripts/office_insert.ps1` with Office COM cleanup and save retries.
+
+### Changed
+
+- README and Chinese manual document the ChemDraw conversion formats and the
+  Word/PowerPoint OLE workflow, including the Office requirement.
+- PDF is intentionally not a `chemdraw_convert` output: ChemDraw `SaveAs` does
+  not reliably write PDF, so SVG/PNG or the Word/PowerPoint export path is used.
+
+### Fixed
+
+- Rebuilt `scripts/convert.ps1` and `scripts/reaction_layout.ps1` without
+  `Get-Clipboard`: reading the clipboard triggered a Windows Defender
+  quarantine of the scripts, which removed them and broke structure/reaction
+  generation. They now only write the clipboard for SMILES paste and do not
+  read it back.
+
 ## [1.1.1] - 2026-10-21
 
 ### Fixed

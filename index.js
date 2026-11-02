@@ -23,6 +23,7 @@ import { findCandidates } from './lib/search.js'
 import { importScifinder } from './lib/scifinder.js'
 import { recognizeImage } from './lib/vision.js'
 import { drawReaction } from './lib/reaction.js'
+import { convertChemDraw, insertChemDraw } from './lib/office.js'
 
 export const name = 'chemdraw-bridge'
 export const inject = ['tools']
@@ -155,6 +156,42 @@ const REACTION_OUTPUT = {
         yield: { type: 'string' },
       },
     },
+    message: { type: 'string' },
+  },
+}
+
+const CONVERT_OUTPUT = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['ok', 'input', 'output', 'format', 'bytes', 'message'],
+  properties: {
+    ok: { type: 'boolean' },
+    input: { type: 'string' },
+    output: { type: 'string' },
+    format: { type: 'string' },
+    bytes: { type: 'integer' },
+    message: { type: 'string' },
+  },
+}
+
+const INSERT_OUTPUT = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['ok', 'target', 'kind', 'shape', 'bytes', 'message'],
+  properties: {
+    ok: { type: 'boolean' },
+    target: { type: 'string' },
+    kind: { type: 'string' },
+    shape: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['width', 'height'],
+      properties: {
+        width: { type: 'number' },
+        height: { type: 'number' },
+      },
+    },
+    bytes: { type: 'integer' },
     message: { type: 'string' },
   },
 }
@@ -867,6 +904,93 @@ export function apply(ctx, config) {
         alsoCdx: args?.also_cdx === undefined ? defaults.alsoCdx : args.also_cdx === true,
         overwrite: args?.overwrite === true,
         pythonPath: defaults.pythonPath,
+        signal: exec.signal,
+      })
+    },
+  })
+
+  ctx.tools.register({
+    name: 'chemdraw_convert',
+    description:
+      'Convert a structure file with ChemDraw itself. Input: .cdxml/.cdx/.mol/.sdf. Output: .cdxml/.cdx/.png/.svg/.mol/.sdf. This is the interoperability bridge for Avogadro, PyMOL, OpenBabel, Word/Origin and other chemistry software.',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['file_path', 'output_path'],
+      properties: {
+        file_path: {
+          type: 'string',
+          description: 'Input structure file (.cdxml, .cdx, .mol or .sdf).',
+        },
+        output_path: {
+          type: 'string',
+          description: 'Output file; the extension selects the format (.cdxml, .cdx, .png, .svg, .mol, .sdf).',
+        },
+        overwrite: {
+          type: 'boolean',
+          description: 'Overwrite an existing output file. Default false.',
+        },
+      },
+    },
+    output: {
+      schema: CONVERT_OUTPUT,
+      render: (_args, value) => [{
+        type: 'text',
+        text: `${value.message}\n- ${value.output}（${value.format}，${formatBytes(value.bytes)}）`,
+      }],
+    },
+    timeoutMs: 180_000,
+    isConcurrencySafe: () => false,
+    async execute(args, exec) {
+      const cwd = await sessionWorkingDirectory(ctx, exec)
+      return convertChemDraw({
+        inputPath: path.resolve(cwd, String(args?.file_path ?? '')),
+        outputPath: path.resolve(cwd, String(args?.output_path ?? '')),
+        overwrite: args?.overwrite === true,
+        signal: exec.signal,
+      })
+    },
+  })
+
+  ctx.tools.register({
+    name: 'insert_chemdraw',
+    description:
+      'Insert a ChemDraw OLE object (not a flat image) into a Word .docx or PowerPoint .pptx, preserving editability. The source can be .cdxml, .cdx, .mol or .sdf; a .cdx is generated automatically when needed.',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['file_path', 'target_path'],
+      properties: {
+        file_path: {
+          type: 'string',
+          description: 'ChemDraw/structure source (.cdxml, .cdx, .mol or .sdf).',
+        },
+        target_path: {
+          type: 'string',
+          description: 'Target .docx or .pptx. Created if it does not exist.',
+        },
+        slide: {
+          type: 'integer',
+          minimum: 1,
+          description: 'Optional 1-based PowerPoint slide; default appends a new slide.',
+        },
+      },
+    },
+    output: {
+      schema: INSERT_OUTPUT,
+      render: (_args, value) => [{
+        type: 'text',
+        text: `${value.message}\n- 目标：${value.target}\n- 对象尺寸：${Math.round(value.shape.width)} × ${Math.round(value.shape.height)} pt`,
+      }],
+    },
+    timeoutMs: 180_000,
+    isConcurrencySafe: () => false,
+    async execute(args, exec) {
+      const cwd = await sessionWorkingDirectory(ctx, exec)
+      return insertChemDraw({
+        filePath: path.resolve(cwd, String(args?.file_path ?? '')),
+        targetPath: path.resolve(cwd, String(args?.target_path ?? '')),
+        slide: Number.isFinite(args?.slide) ? Math.round(args.slide) : 0,
         signal: exec.signal,
       })
     },

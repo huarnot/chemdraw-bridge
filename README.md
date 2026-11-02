@@ -86,6 +86,13 @@ defaults used by the plugin:
 The settings are written into the CDXML, so the file stays editable rather than
 being a flattened image.
 
+## ChemDraw and chemistry software
+
+- `chemdraw_convert` uses ChemDraw as the format engine: CDXML/CDX ↔ MOL/SDF, plus PNG/SVG for Origin, PowerPoint or a manuscript.
+- `insert_chemdraw` puts a real ChemDraw OLE object into Word or PowerPoint; the object stays editable.
+- MOL/SDF output can be opened by Avogadro, PyMOL, OpenBabel, RDKit-based tools and most ELN/plotting software.
+- PDF export is intentionally not offered through ChemDraw `SaveAs` (ChemDraw does not reliably write PDF this way); export SVG/PNG, or make the PDF from Word/PowerPoint.
+
 ## Literature extraction
 
 `draw_from_paper` extracts a compound from a paper or its supporting information:
@@ -150,6 +157,7 @@ The `vendor/venv` and `vendor/osra` directories are intentionally not committed;
 
 - Windows with ChemDraw installed and activated (tested with ChemOffice 2022 / ChemDraw 22.0.0.22).
 - Network access to `pubchem.ncbi.nlm.nih.gov` and `www.chemicalbook.com`; the literature tool also uses `opsin.ch.cam.ac.uk`.
+- Microsoft Word / PowerPoint for `insert_chemdraw` (optional; conversion and structure drawing do not need Office).
 - No API key.
 
 ## Tool
@@ -198,6 +206,26 @@ Returns OSRA candidates with formula and SMILES. This is not an identity proof; 
 | `also_cdx`, `overwrite` | Same meaning as above. |
 
 The reaction is a one-step layout draft; verify it before publication.
+
+`chemdraw_convert`
+
+| Parameter | Meaning |
+| --- | --- |
+| `file_path` | Input `.cdxml`, `.cdx`, `.mol` or `.sdf`. Required. |
+| `output_path` | Output file; extension selects `.cdxml`, `.cdx`, `.png`, `.svg`, `.mol` or `.sdf`. Required. |
+| `overwrite` | Overwrite an existing output. Default `false`. |
+
+This is the bridge to Avogadro, PyMOL, OpenBabel, Origin and other tools: ChemDraw performs the conversion, so geometry and stereochemistry are preserved.
+
+`insert_chemdraw`
+
+| Parameter | Meaning |
+| --- | --- |
+| `file_path` | `.cdxml`, `.cdx`, `.mol` or `.sdf` source. Required. |
+| `target_path` | `.docx` or `.pptx`; created if missing. Required. |
+| `slide` | Optional 1-based PowerPoint slide; default appends a new slide. |
+
+The inserted object is a real `ChemDraw.Document.6.0` OLE object, not a PNG, so double-clicking it in Word/PowerPoint opens ChemDraw for editing. It is scaled to the page/slide while preserving the source aspect ratio.
 
 `draw_from_identifier`
 
@@ -267,4 +295,4 @@ Only one conversion runs at a time because ChemDraw automation and the clipboard
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the release history, including the 1.1.0 publication-layout, image-recognition and reaction-draft changes.
+See [CHANGELOG.md](CHANGELOG.md) for the release history, including the 1.2.0 ChemDraw/Office interoperability changes.
