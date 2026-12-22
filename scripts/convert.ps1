@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'acs1996.ps1')
 $exitCode = 0
 $stage = 'init'
 $log = New-Object System.Collections.Generic.List[string]
@@ -91,20 +92,12 @@ try {
   }
   $doc.Activate()
 
-  # Publication-style defaults: compact Arial labels, 0.4 cm bonds and a thin
-  # line width. These values match the layout used by most Q1 chemistry papers.
+  # ACS Document 1996 style: Arial 10 pt, 14.4 pt bonds, 0.6 pt lines.
   $stage = 'style'
   try {
-    $doc.Settings.BondLength = 20
-    $doc.Settings.LabelFont = 3
-    $doc.Settings.LabelSize = 9
-    $doc.Settings.LineWidth = 0.6
-    $doc.Settings.BondSpacing = 10
-    $doc.Settings.MarginWidth = 1
-    $doc.Settings.CaptionFont = 3
-    $doc.Settings.CaptionSize = 9
+    Set-Acs1996Style $doc
   } catch {
-    Write-Log ("could not apply some style settings: {0}" -f $_.Exception.Message)
+    Write-Log ("could not apply ACS 1996 style: {0}" -f $_.Exception.Message)
   }
 
   if ([string]::IsNullOrWhiteSpace($molPath)) {

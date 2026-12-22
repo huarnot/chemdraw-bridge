@@ -71,20 +71,18 @@ draw_reaction(
 
 It places structures, arrow, conditions and yield in one ChemDraw document. This is a layout draft: check arrow direction, stoichiometry, conditions and products before using it in a paper.
 
-## Publication layout
+## ACS 1996 layout
 
-Structures are laid out with RDKit CoordGen, which avoids ChemDraw's tall
-clipboard layout for large molecules. ChemDraw then applies the journal-style
-defaults used by the plugin:
+All generated ChemDraw documents are styled with ChemDraw's built-in **ACS Document 1996** preset, not an approximate custom style:
 
-- Arial 9 pt atom labels;
-- 0.4 cm (20 pt) bond length;
+- Arial 10 pt atom labels and captions;
+- 14.4 pt bond length;
 - 0.6 pt line width;
-- 10 pt bond spacing and 1 pt margin;
-- compact reaction arrows, 9 pt conditions/yields and joined plus signs.
+- 18.5 pt bond spacing and 1.6 pt margin;
+- ACS reaction arrowheads (2250 / 1969 / 563);
+- 10 pt conditions/yields, centered above/below the arrow.
 
-The settings are written into the CDXML, so the file stays editable rather than
-being a flattened image.
+Structures are still laid out with RDKit CoordGen first, then ChemDraw applies the ACS settings. The same style is applied by `draw_from_identifier`, `draw_from_paper`, `draw_reaction`, `chemdraw_convert` and `insert_chemdraw`.
 
 ## ChemDraw and chemistry software
 
@@ -295,4 +293,4 @@ Only one conversion runs at a time because ChemDraw automation and the clipboard
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the release history, including the 1.2.0 ChemDraw/Office interoperability changes.
+See [CHANGELOG.md](CHANGELOG.md) for the release history, including the 1.3.0 ACS Document 1996 styling and the 1.2.0 ChemDraw/Office interoperability changes.

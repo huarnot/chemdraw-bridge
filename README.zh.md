@@ -131,17 +131,18 @@ insert_chemdraw(
 
 注意：ChemDraw 的 `SaveAs` 不能稳定直接写 PDF，所以 `chemdraw_convert` 不提供 PDF；需要 PDF 时先出 SVG/PNG，或从 Word/PowerPoint 导出。
 
-### 论文排版
+### ACS 1996 排版
 
-结构先用 RDKit CoordGen 生成紧凑的二维坐标，再由 ChemDraw 套统一格式：
+所有生成的 ChemDraw 文档都套用 ChemDraw 自带的 **ACS Document 1996** 样式，不再是近似自定义格式：
 
-- Arial 9 pt 原子标签；
-- 0.4 cm（20 pt）键长；
+- Arial 10 pt 原子标签和文字；
+- 14.4 pt 键长；
 - 0.6 pt 线宽；
-- 10 pt 键间距、1 pt 边距；
-- 反应式箭头更紧凑，条件和收率 9 pt，加号连排。
+- 18.5 pt 键间距、1.6 pt 边距；
+- ACS 反应箭头（2250 / 1969 / 563）；
+- 10 pt 条件/收率，居中放在箭头上下。
 
-这些设置写进 CDXML，结构仍然可编辑，不是扁平图片。
+结构仍先用 RDKit CoordGen 排二维坐标，再由 ChemDraw 套 ACS 样式。`draw_from_identifier`、`draw_from_paper`、`draw_reaction`、`chemdraw_convert` 和 `insert_chemdraw` 都会应用该样式。
 
 ### 输入规则
 
@@ -316,7 +317,7 @@ draw_from_paper(
 - `draw_reaction` 输出的是排版草稿，箭头方向、条件、化学计量和产物需要人工核对。
 - 有机金属配合物（如二茂铁）原子组成正确，但 ChemDraw 不会自动补金属–环配位键，需要手动加。
 - PubChem 没有 SMILES 的记录（某些聚合物、混合物、材料）无法生成。
-- 结构排版用 RDKit CoordGen，再由 ChemDraw 套 Arial 9 pt、0.4 cm 键长、0.6 pt 线宽；个别极大分子仍可能需要手动整理。
+- 结构排版用 RDKit CoordGen，再由 ChemDraw 套 **ACS Document 1996**（Arial 10 pt、14.4 pt 键长、0.6 pt 线宽）；个别极大分子仍可能需要手动整理。
 - 文献模式需要联网访问 OPSIN；不需要 API key。
 
 ---
@@ -419,4 +420,4 @@ node E:\ds\dsh-plugin-chemdraw-bridge\tools\cli.mjs "CID:2244" --name aspirin
 
 ## 13. 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。1.2.0 加入了 ChemDraw 格式转换和 Word/PowerPoint OLE 插入；1.1.0 加入了 CoordGen 论文级排版、识图、反应式草稿和 SciFinder 导出读取。
+见 [CHANGELOG.md](CHANGELOG.md)。1.3.0 起全部 ChemDraw 输出统一套 ACS Document 1996 样式；1.2.0 加入了 ChemDraw 格式转换和 Word/PowerPoint OLE 插入；1.1.0 加入了 CoordGen 论文级排版、识图、反应式草稿和 SciFinder 导出读取。

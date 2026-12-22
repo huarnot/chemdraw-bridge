@@ -432,6 +432,7 @@ export async function generateStructure(options) {
     generatedAt: new Date().toISOString(),
     chemDrawVersion: result.version,
     layout: result.layout,
+    acsStyle: 'ACS Document 1996',
     source: compound.pubchemUrl,
     compound: {
       cid: compound.cid,

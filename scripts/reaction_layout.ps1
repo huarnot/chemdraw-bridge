@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'acs1996.ps1')
 $exitCode = 0
 $stage = 'init'
 $log = New-Object System.Collections.Generic.List[string]
@@ -66,19 +67,12 @@ try {
   $doc = $app.Documents.Add()
   $doc.Activate()
 
-  # Keep reaction schemes compact and consistent with the structure output.
+  # Use the built-in ACS Document 1996 style for all reaction structures.
   $stage = 'style'
   try {
-    $doc.Settings.BondLength = 20
-    $doc.Settings.LabelFont = 3
-    $doc.Settings.LabelSize = 9
-    $doc.Settings.LineWidth = 0.6
-    $doc.Settings.BondSpacing = 10
-    $doc.Settings.MarginWidth = 1
-    $doc.Settings.CaptionFont = 3
-    $doc.Settings.CaptionSize = 9
+    Set-Acs1996Style $doc
   } catch {
-    Write-Log ("could not apply some style settings: {0}" -f $_.Exception.Message)
+    Write-Log ("could not apply ACS 1996 style: {0}" -f $_.Exception.Message)
   }
 
   foreach ($item in $items) {

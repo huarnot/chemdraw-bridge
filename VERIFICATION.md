@@ -126,16 +126,17 @@ Limitations: OSRA is a candidate generator. Abbreviated groups (`PhthN`, `MQ`,
 `Boc`) and low-resolution figures are not reconstructed; the operator must
 review the SMILES before drawing.
 
-## Publication layout
+## ACS 1996 layout
 
-The layout pipeline now uses RDKit CoordGen, then ChemDraw applies Arial 9 pt
-labels, 20 pt (0.4 cm) bonds, 0.6 pt lines and compact reaction spacing.
+All generated ChemDraw documents are styled with ChemDraw's built-in **ACS
+Document 1996** preset: Arial 10 pt labels/captions, 14.4 pt bonds, 0.6 pt
+lines, 18.5 pt bond spacing and 1.6 pt margins. The template values were read
+from `ACS Document 1996.cds` installed with ChemDraw 22.
 
 - 3a: old clipboard layout was 719 x 1293 px (tall/narrow); CoordGen layout is
   1181 x 765 px, with the phthalimide, β-lactam and quinoline units spread
   horizontally.
-- Aspirin, cholesterol and the 3a/5a/6a samples were regenerated with the new
-  settings; CDXML atom counts and InChIKeys are unchanged.
+- `chemdraw_convert` and `insert_chemdraw` also apply the ACS 1996 style.
 - The chiral flag is written into the CoordGen MOL so ChemDraw does not add
   `&1` enhanced-stereo labels.
 

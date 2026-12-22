@@ -3,6 +3,18 @@
 All notable changes to ChemDraw Bridge are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-22
+
+### Changed
+
+- All ChemDraw outputs now use ChemDraw's built-in **ACS Document 1996** style:
+  Arial 10 pt labels/captions, 14.4 pt bonds, 0.6 pt lines, 18.5 pt bond
+  spacing and 1.6 pt margins.
+- `draw_from_identifier`, `draw_from_paper`, `draw_reaction`, `chemdraw_convert`
+  and `insert_chemdraw` all apply the ACS style. Reaction arrows use the ACS
+  2250/1969/563 arrowhead settings and 10 pt captions.
+- Metadata now records `acsStyle: "ACS Document 1996"`.
+
 ## [1.2.0] - 2026-11-02
 
 ### Added

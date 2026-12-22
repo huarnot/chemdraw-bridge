@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'acs1996.ps1')
 $exitCode = 0
 $stage = 'init'
 $app = $null
@@ -45,6 +46,9 @@ try {
   $stage = 'open'
   $doc = $app.Documents.Open($inCdxml)
   if ($doc -eq $null) { throw 'ChemDraw could not open the generated reaction CDXML.' }
+
+  $stage = 'style'
+  Set-Acs1996Style $doc
 
   if (-not [string]::IsNullOrWhiteSpace($outCdx)) {
     $stage = 'save-cdx'
